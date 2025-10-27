@@ -24,6 +24,7 @@ public class IQExtractor {
 
         XYSeries iTotal = new XYSeries("I_total");
         XYSeries qTotal = new XYSeries("Q_total");
+        XYSeries reconstructed = new XYSeries("Reconstructed_Analog");
 
         for (LogicSample s : samples) {
             int sample = s.getSampleNumber();
@@ -51,9 +52,16 @@ public class IQExtractor {
             } else {
                 qTotal.add(sample, totalValue);
             }
+
+            if (iTotal.getItemCount() > 0 && qTotal.getItemCount() > 0) {
+                double iVal = iTotal.getY(iTotal.getItemCount() - 1).doubleValue();
+                double qVal = qTotal.getY(qTotal.getItemCount() - 1).doubleValue();
+                double amplitude = Math.sqrt(iVal * iVal + qVal * qVal);
+                reconstructed.add(sample, amplitude);
+            }
         }
 
-        return new ExtractedIQ(iChannels, qChannels, iTotal, qTotal);
+        return new ExtractedIQ(iChannels, qChannels, iTotal, qTotal, reconstructed);
     }
 
     public static class ExtractedIQ {
@@ -61,19 +69,23 @@ public class IQExtractor {
         private final Map<Integer, XYSeries> qChannels;
         private final XYSeries iTotal;
         private final XYSeries qTotal;
+        private final XYSeries reconstructed;
 
         public ExtractedIQ(Map<Integer, XYSeries> iChannels,
                            Map<Integer, XYSeries> qChannels,
-                           XYSeries iTotal, XYSeries qTotal) {
+                           XYSeries iTotal, XYSeries qTotal,
+                           XYSeries reconstructed) {
             this.iChannels = iChannels;
             this.qChannels = qChannels;
             this.iTotal = iTotal;
             this.qTotal = qTotal;
+            this.reconstructed = reconstructed;
         }
 
         public Map<Integer, XYSeries> getIChannels() { return iChannels; }
         public Map<Integer, XYSeries> getQChannels() { return qChannels; }
         public XYSeries getITotal() { return iTotal; }
         public XYSeries getQTotal() { return qTotal; }
+        public XYSeries getReconstructed() { return reconstructed; }
     }
 }

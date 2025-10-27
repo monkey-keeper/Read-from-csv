@@ -18,9 +18,13 @@ public class Main {
 
         String path = args[0];
         LogicDataLoader loader = new LogicDataLoader();
-        List<LogicSample> samples = loader.loadFromCsv(path);
+        LogicDataLoader.LogicData data = loader.loadFromCsv(path);
 
-        IQExtractor.ExtractedIQ iq = IQExtractor.extract(samples);
+        System.out.println("Sample Rate: " + data.getSampleRate());
+        System.out.println("Samples Count: " + data.getSamplesCount());
+        System.out.println("Parsed " + data.getSamples().size() + " rows");
+
+        IQExtractor.ExtractedIQ iq = IQExtractor.extract(data.getSamples());
 
         SwingUtilities.invokeLater(() -> {
             LogicChart chart = new LogicChart(iq);
